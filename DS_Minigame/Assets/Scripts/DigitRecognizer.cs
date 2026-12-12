@@ -22,6 +22,13 @@ public class DigitRecognizer : MonoBehaviour
     private RectTransform _canvasRectTransform;
     private int activeModelIndex = 0;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+    // WebGL 2 does not provide compute shaders. Run the same models on Sentis CPU.
+    private const BackendType InferenceBackend = BackendType.CPU;
+#else
+    private const BackendType InferenceBackend = BackendType.GPUCompute;
+#endif
+
     void Start()
     {
         _canvasTexture = new Texture2D(256, 256, TextureFormat.RGBA32, false);
@@ -34,7 +41,7 @@ public class DigitRecognizer : MonoBehaviour
         if (modelAssets != null && modelAssets.Length > 0)
         {
             var model = ModelLoader.Load(modelAssets[0]);
-            _engine = new Worker(model, BackendType.GPUCompute);
+            _engine = new Worker(model, InferenceBackend);
             activeModelIndex = 0;
             Debug.Log($"初期モデルとして {modelAssets[0].name} をロードしました。");
         }
@@ -65,7 +72,7 @@ public class DigitRecognizer : MonoBehaviour
         var newModel = ModelLoader.Load(modelAssets[modelIndex]);
 
         // 3. 新しいモデルで推論エンジンを再作成する
-        _engine = new Worker(newModel, BackendType.GPUCompute);
+        _engine = new Worker(newModel, InferenceBackend);
         
         // 4. 現在のモデルインデックスを更新
         activeModelIndex = modelIndex;
@@ -149,11 +156,22 @@ public class DigitRecognizer : MonoBehaviour
 
     public void RecognizeDigit()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // Match TextureTransform's top-left origin and 28 x 28 NHWC sampling.
+        const int size = 28;
+        var pixels = new float[size * size];
+        for (int row = 0; row < size; row++)
+            for (int col = 0; col < size; col++)
+                pixels[row * size + col] = _canvasTexture.GetPixelBilinear(
+                    (col + 0.5f) / size, 1f - (row + 0.5f) / size).r;
+        using var inputTensor = new Tensor<float>(new TensorShape(1, size, size, 1), pixels);
+#else
         var transform = new TextureTransform()
             .SetDimensions(28, 28, 1)
             .SetTensorLayout(TensorLayout.NHWC);
 
         using var inputTensor = TextureConverter.ToTensor(_canvasTexture, transform);
+#endif
         _engine.Schedule(inputTensor);
 
         var outputGpu = _engine.PeekOutput() as Tensor<float>;
