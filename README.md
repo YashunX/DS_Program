@@ -4,6 +4,10 @@
 
 同じ数字を描いたまま4つのモデルを切り替えて、学習条件によって読み取り結果がどう変わるかを比べられます。
 
+[安藤・生亀プロジェクト2025](https://github.com/YashunX/Project_Website)で制作した、新入生向けの大学生活シミュレーションゲーム「Re:path」のミニゲームです。専修大学ネットワーク情報学部の6コースのうち、データサイエンス（DS）コースの学びを体験できるように作りました。
+
+私は3年次の1年間、プロジェクトのリーダーを務めました。このアプリと[店舗配置シミュレーション](https://github.com/YashunX/Agent_simulation_game)はそれぞれ一人で開発しました。[発表会サイト](https://project-website-murex.vercel.app/)ではチーム全体の制作過程を紹介しています。
+
 ## 試し方
 
 [ブラウザで試す（Unity WebGL版）](https://yashunx-ds-unity.vercel.app/)
