@@ -76,6 +76,7 @@ public class DigitRecognizer : MonoBehaviour
         
         // 4. 現在のモデルインデックスを更新
         activeModelIndex = modelIndex;
+        resultText.text = "spell numbers here";
         
         Debug.Log("モデルの変更が完了しました。");
     }
@@ -194,7 +195,7 @@ public class DigitRecognizer : MonoBehaviour
                 predictedDigit = i;
             }
         }
-        resultText.text = $"predict: {predictedDigit}";
+        resultText.text = $"predict: {predictedDigit}\n{maxProbability * 100f:F1}%";
         Debug.Log($"Predicted: {predictedDigit} with probability: {maxProbability}");
     }
 
